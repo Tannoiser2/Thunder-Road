@@ -233,7 +233,20 @@ func _posiziona_decisione() -> void:
 		decisione.position = Vector2(10, vs.y - 260 - sz.y)
 	else:
 		var largo := 366.0
-		decisione.position = Vector2(maxf(10, (vs.x - largo - sz.x) / 2.0), vs.y - sz.y - 14)
+		var w := minf(980.0, vs.x - 360.0 - 40)
+		decisione.custom_minimum_size.x = w
+		dec_testo.custom_minimum_size.x = w - 40
+		suggerimento.custom_minimum_size.x = w - 40
+		decisione.reset_size()
+		sz = decisione.get_combined_minimum_size()
+		if vs.y - sz.y - 14 < 78 and decisione.custom_minimum_size.x < vs.x - 20:
+			# finestra bassa: il pannello prende tutta la larghezza (sopra le schede) invece di uscire dall'alto
+			decisione.custom_minimum_size.x = vs.x - 20
+			dec_testo.custom_minimum_size.x = vs.x - 60
+			suggerimento.custom_minimum_size.x = vs.x - 60
+			decisione.reset_size()
+			sz = decisione.get_combined_minimum_size()
+		decisione.position = Vector2(maxf(10, (vs.x - largo - sz.x) / 2.0), maxf(76, vs.y - sz.y - 14))
 
 # ------------------------------------------------------------------ schede delle squadre
 
@@ -599,6 +612,7 @@ func _aiuto(a: Dictionary) -> String:
 	match a.tipo:
 		"assegna" when m._ted(): return "Il numero sulla carta sono le mosse dell'auto. Le carte che non giochi restano in mano per il round dopo; a fine round si pesca fino a 5."
 		"assegna": return "Il numero del dado sono le mosse dell'auto. Le auto già mosse in questo round non possono ricevere un altro dado (al massimo vanno avanti per inerzia di 1 spazio)."
+		"comando" when m._ted(): return "Una volta per round puoi giocare un'altra carta su un comando della tua plancia: il valore deve stare nell'intervallo indicato."
 		"comando": return "Una volta per round puoi mettere un altro dado su un comando della tua plancia: il valore deve stare nell'intervallo indicato."
 		"passo": return "Si va sempre in uno dei tre spazi davanti. Verde: via libera. Giallo: attenzione (pericolo, fango, scontro...). Rosso: eliminata!"
 		"bonus": return "Sei partita dalla strada e sei rimasta sulla strada: puoi aggiungere il dado strada, ma devi usare tutte le mosse."
