@@ -57,6 +57,8 @@ func decisione(a: Dictionary) -> void:
 	var testo := _testo_decisione(a)
 	if testo != "":
 		hud.mostra_tutorial(testo, false)
+	elif intro < 0:
+		hud.nascondi_tutorial()
 	hud.mostra_decisione(a, consigliata, consigliata if guidato else -1)
 
 func _testo_decisione(a: Dictionary) -> String:
@@ -81,6 +83,8 @@ func _testo_decisione(a: Dictionary) -> String:
 			if not visti.has("passo"):
 				visti.passo = true
 				return "[b]Muovi spazio per spazio[/b]\nSi va sempre in uno dei tre spazi davanti all'auto. Sul tabellone sono colorati: [color=#7f7]verde[/color] libero, [color=#ff7]giallo[/color] attenzione (fango, pericolo coperto, scontro), [color=#f77]rosso[/color] eliminata. Tocca lo spazio o il pulsante. Le mosse vanno usate tutte!" + guida
+			if guidato:
+				return "[b]Ancora %d mosse[/b]\nScegli il prossimo spazio fra i tre davanti all'auto." % int(a.mosse) + guida
 			return ""
 		"bonus":
 			return "[b]Dado strada[/b]\nSei partita da uno spazio di strada e ti sei mossa solo su strada: puoi aggiungere le mosse del dado strada (ora vale %d). Se accetti devi usarle tutte, anche finendo fuori strada." % int(m.s.strada) + guida
@@ -95,7 +99,9 @@ func _testo_decisione(a: Dictionary) -> String:
 			return "[b]Attacco aereo[/b]\nL'elicottero si posa su uno spazio vuoto e spara davanti a sé. Attenzione: chi finisce il turno nello spazio di un elicottero (anche il tuo!) è eliminato." + guida
 		"ripara":
 			return "[b]Ripara[/b]\nTogli un segnalino danno: se l'auto era fuori uso torna in corsa." + guida
-	return "" if not guidato else "Scelta:" + guida
+	if guidato:
+		return "[b]%s[/b]%s" % [a.testo, guida]
+	return ""
 
 func evento(e: Dictionary) -> void:
 	match e.t:

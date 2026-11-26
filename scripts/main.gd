@@ -190,6 +190,13 @@ func _prossimo() -> void:
 	if a == null:
 		return
 	var g := int(a.g)
+	var vk := -1
+	if a.has("v") and int(a.v) >= 0 and int(a.v) < m.s.veicoli.size():
+		vk = int(m.s.veicoli[int(a.v)].pos)
+	elif a.has("k") and a.tipo == "spara":
+		vk = int(a.k)
+	if vk >= 0 and (modo == "ospite" and g == mio_posto or modo != "ospite" and tipi[g] != "ia"):
+		mondo.centra_su(vk)
 	if modo == "ospite":
 		if g == mio_posto:
 			hud.mostra_decisione(a)

@@ -36,6 +36,7 @@ var mosso_mouse := 0.0
 var animazioni := 0
 var sopra := -999
 var segue := true
+var _tw_cam: Tween
 
 func _ready() -> void:
 	var env := WorldEnvironment.new()
@@ -269,11 +270,23 @@ func centra(morbido := true) -> void:
 		x = (b * PASSO_TESSERA + 900.0) * SCALA
 	var dest := Vector3(x + distanza * 0.12, 0, 1.2)
 	if morbido:
-		var tw := create_tween()
-		tw.tween_property(self, "bersaglio", dest, 0.6).set_trans(Tween.TRANS_SINE)
+		if _tw_cam and _tw_cam.is_valid():
+			_tw_cam.kill()
+		_tw_cam = create_tween()
+		_tw_cam.tween_property(self, "bersaglio", dest, 0.6).set_trans(Tween.TRANS_SINE)
 	else:
 		bersaglio = dest
 		_aggiorna_cam()
+
+func centra_su(k: int) -> void:
+	if k < 0:
+		return
+	var p := pos_cella(k)
+	var dest := Vector3(p.x + 3.0 + distanza * 0.08, 0, p.z * 0.5 + 1.0)
+	if _tw_cam and _tw_cam.is_valid():
+		_tw_cam.kill()
+	_tw_cam = create_tween()
+	_tw_cam.tween_property(self, "bersaglio", dest, 0.45).set_trans(Tween.TRANS_SINE)
 
 func _crea_auto(v: Dictionary) -> Node3D:
 	var radice := Node3D.new()

@@ -47,6 +47,7 @@ func _ready() -> void:
 	bm.pressed.connect(func(): menu_chiesto.emit())
 	hb.add_child(bm)
 	var logo := UI.etichetta("THUNDER ROAD", 30, UI.ARANCIO, UI.titolo_font())
+	logo.name = "logo"
 	hb.add_child(logo)
 	info = UI.etichetta("", 24, UI.CREMA, UI.grassetto())
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -167,6 +168,9 @@ func imposta(motore: Motore, mondo_: Mondo) -> void:
 func _disponi() -> void:
 	var vs := get_viewport_rect().size
 	verticale = vs.y > vs.x * 1.05
+	var logo := barra.find_child("logo", true, false)
+	if logo:
+		logo.visible = vs.x >= 1300
 	barra.position = Vector2(0, 0)
 	barra.size = Vector2(vs.x, 0)
 	var alto := 72.0
@@ -189,8 +193,7 @@ func _disponi() -> void:
 		dec_testo.custom_minimum_size.x = w - 40
 		suggerimento.custom_minimum_size.x = w - 40
 	_posiziona_decisione()
-	avvisi.position = Vector2(20, alto + 10)
-	avvisi.size = Vector2(minf(700, vs.x - 40), 300)
+	_posiziona_avvisi()
 	registro.position = Vector2(20, alto + 10)
 	registro.size = Vector2(minf(760, vs.x - 40), vs.y - alto - 280 if verticale else vs.y - alto - 30)
 	reg_testo.custom_minimum_size = Vector2(minf(700, vs.x - 80), 200)
@@ -198,6 +201,21 @@ func _disponi() -> void:
 	tutorial_box.custom_minimum_size = Vector2(tw, 0)
 	tutorial_testo.custom_minimum_size.x = tw - 40
 	tutorial_box.position = Vector2(20, alto + 10)
+
+func _posiziona_avvisi() -> void:
+	var vs := get_viewport_rect().size
+	var y := 82.0
+	if tutorial_box.visible:
+		y = tutorial_box.position.y + tutorial_box.size.y + 8
+	if verticale:
+		avvisi.position = Vector2(10, maxf(y, vs.y * 0.3))
+		avvisi.size = Vector2(vs.x - 20, 200)
+	elif vs.x < 1300:
+		avvisi.position = Vector2(20, y)
+		avvisi.size = Vector2(vs.x - 420, 200)
+	else:
+		avvisi.position = Vector2(minf(700, vs.x * 0.36) if not tutorial_box.visible else 20, y if tutorial_box.visible else 82.0)
+		avvisi.size = Vector2(minf(700, vs.x - 40), 300)
 
 func _posiziona_decisione() -> void:
 	var vs := get_viewport_rect().size
@@ -383,6 +401,11 @@ func mostra_decisione(a: Dictionary, consigliata := -1, solo := -1) -> void:
 	for c in dec_opzioni.get_children():
 		c.queue_free()
 	opzioni_per_cella.clear()
+	if a.tipo == "assegna" and not a.opzioni.is_empty() and int(a.opzioni[0].get("v", -1)) >= 0 and not a.opzioni[0].get("costa", false):
+		_assegna_compatto(a, consigliata, solo)
+		_posiziona_decisione.call_deferred()
+		mondo.togli_spazi()
+		return
 	var spaziali: bool = a.tipo in ["passo", "elicottero", "spazio", "spargi", "sbircia"]
 	var celle := []
 	var op: Array = a.opzioni
@@ -418,6 +441,59 @@ func mostra_decisione(a: Dictionary, consigliata := -1, solo := -1) -> void:
 		var l := UI.etichetta("Puoi anche toccare lo spazio sul tabellone.", 20, UI.SABBIA)
 		dec_opzioni.add_child(l)
 	_posiziona_decisione.call_deferred()
+
+## assegnazione: una riga per auto, con la plancia e i dadi da toccare
+func _assegna_compatto(a: Dictionary, consigliata: int, solo: int) -> void:
+	var g: Dictionary = m.s.giocatori[int(a.g)]
+	var col: Color = Dati.RGB[g.colore]
+	var righe := {}
+	var ordine := []
+	for i in a.opzioni.size():
+		var o: Dictionary = a.opzioni[i]
+		var v := int(o.v)
+		if not righe.has(v):
+			righe[v] = []
+			ordine.append(v)
+		righe[v].append(i)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	dec_opzioni.add_child(vb)
+	for v in ordine:
+		var veic: Dictionary = m.s.veicoli[v]
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 8)
+		vb.add_child(r)
+		var pm := TextureRect.new()
+		pm.texture = load("res://assets/carte/plancia_%s_%s.webp" % [g.colore, veic.taglia])
+		pm.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pm.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pm.custom_minimum_size = Vector2(96, 58)
+		r.add_child(pm)
+		var l := UI.etichetta(Dati.NOMI_TAGLIE[veic.taglia], 24, UI.CREMA, UI.grassetto())
+		l.custom_minimum_size.x = 80
+		r.add_child(l)
+		for i in righe[v]:
+			var o: Dictionary = a.opzioni[i]
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(64, 64)
+			b.focus_mode = Control.FOCUS_NONE
+			var sb := UI.stile(Color(0.25, 0.2, 0.18), Color(0.5, 0.4, 0.3), 10, 2)
+			if i == consigliata:
+				sb = UI.stile(Color(0.15, 0.45, 0.15), Color(1, 0.9, 0.4), 10, 3)
+			b.add_theme_stylebox_override("normal", sb)
+			b.add_theme_stylebox_override("hover", UI.stile(Color(0.4, 0.3, 0.2), Color(1, 0.85, 0.4), 10, 3))
+			b.add_theme_stylebox_override("pressed", sb)
+			b.add_theme_stylebox_override("disabled", UI.stile(Color(0.15, 0.13, 0.12), Color(0.3, 0.25, 0.2), 10, 2))
+			var d := UI.dado(int(o.val), col, 48)
+			d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			d.position = Vector2(8, 8)
+			b.add_child(d)
+			b.tooltip_text = o.testo
+			if solo >= 0 and i != solo:
+				b.disabled = true
+				d.modulate = Color(1, 1, 1, 0.35)
+			b.pressed.connect(func(): _sceglie(i))
+			r.add_child(b)
 
 func _bottone_opzione(a: Dictionary, o: Dictionary, i: int) -> Button:
 	var testo: String = o.get("testo", "?")
@@ -535,13 +611,16 @@ func avviso(testo: String, tipo := "info") -> void:
 		"pericolo":
 			col = Color(1.0, 0.85, 0.3)
 			size = 28
+	_posiziona_avvisi()
 	var p := UI.pannello(Color(0.06, 0.04, 0.04, 0.85), col.darkened(0.3))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UI.etichetta(testo, size, col, UI.grassetto(), minf(640, get_viewport_rect().size.x - 80))
+	var l := UI.etichetta(testo, size, col, UI.grassetto(), minf(640, avvisi.size.x - 30))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(l)
 	avvisi.add_child(p)
-	while avvisi.get_child_count() > 4:
+	var vs := get_viewport_rect().size
+	var massimo := 1 if (verticale or vs.x < 1300) else 3
+	while avvisi.get_child_count() > massimo:
 		var c := avvisi.get_child(0)
 		avvisi.remove_child(c)
 		c.queue_free()
