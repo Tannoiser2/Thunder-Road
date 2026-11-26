@@ -89,6 +89,36 @@ static func immagine(percorso: String, dim: Vector2) -> TextureRect:
 	t.custom_minimum_size = dim
 	return t
 
+## carta di German Engineering (al posto del dado di movimento)
+## coperta: si vede il dorso. Il valore è ripetuto in grande nell'angolo, perché da piccola la carta non si legge.
+static func carta_tedesca(colore: String, c: int, alto := 52.0, usata := false, coperta := false, numero := true) -> Control:
+	var box := Control.new()
+	box.custom_minimum_size = Vector2(round(alto * 0.65), alto)
+	var t := TextureRect.new()
+	t.texture = load("res://assets/carte/tedesche/%s_%s.webp" % [colore, "retro" if coperta else str(c)])
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(t)
+	if numero and not coperta:
+		var val: int = Dati.CARTE_TEDESCHE[colore][c][0]
+		var l := Label.new()
+		l.text = str(val)
+		l.add_theme_font_override("font", grassetto())
+		l.add_theme_font_size_override("font_size", int(alto * 0.5))
+		l.add_theme_color_override("font_color", Dati.RGB[colore].lightened(0.25))
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+		l.add_theme_constant_override("outline_size", maxi(4, int(alto * 0.1)))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(l)
+	if usata:
+		box.modulate = Color(0.45, 0.45, 0.45, 0.8)
+	return box
+
 ## faccia di un dado da movimento disegnata (niente simboli speciali nei font)
 static func dado(valore: int, colore: Color, lato := 44.0, usato := false) -> Control:
 	var c := DadoDisegnato.new()

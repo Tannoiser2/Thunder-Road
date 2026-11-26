@@ -26,7 +26,8 @@ static func nuova(conf: Dictionary) -> Motore:
 		m.rng.seed = int(conf.seme)
 	else:
 		m.rng.randomize()
-	var esp := {"carneficina": bool(conf.get("carneficina", false)), "officina": bool(conf.get("officina", false))}
+	var esp := {"carneficina": bool(conf.get("carneficina", false)), "officina": bool(conf.get("officina", false)),
+		"tedesca": bool(conf.get("tedesca", false))}
 	m.s = {"versione": 1, "esp": esp, "fase": "preparazione", "round": 1, "primo": 0, "strada": 1, "prossimo": 0,
 		"giocatori": [], "veicoli": [], "tessere": [], "base": 0, "finale": -1, "pila_tessere": [],
 		"pericoli": {}, "terreno": {}, "fissi": {}, "sacco_pericoli": [], "scarti_pericoli": [], "sacco_danni": [],
@@ -39,6 +40,10 @@ static func nuova(conf: Dictionary) -> Motore:
 		var g := {"i": i, "nome": c.get("nome", "Squadra %d" % (i + 1)), "colore": col, "tipo": c.get("tipo", "ia"),
 			"uid": c.get("uid", ""), "fuori": false, "capo": "", "gettoni": 0, "elicottero": FUORI, "dadi": [],
 			"comando_usato": false, "turni": 0, "mano": [], "presi": [], "visti": {}, "livello": int(c.get("livello", 2))}
+		if esp.tedesca:
+			g.ge_mazzo = range(18)
+			g.ge_scarti = []
+			m._mescola(g.ge_mazzo)
 		m.s.giocatori.append(g)
 		for t in Dati.TAGLIE:
 			m.s.veicoli.append({"id": m.s.veicoli.size(), "g": i, "taglia": t, "pos": PARTENZA, "stato": "ok", "danni": [],
@@ -525,10 +530,13 @@ func _c_round(t: Dictionary) -> void:
 			for g in s.giocatori:
 				g.comando_usato = false
 				g.turni = 0
-				g.dadi = []
-				if not g.fuori:
-					for n in 4:
-						g.dadi.append({"v": _tira("movimento") + 1, "u": false})
+				if _ted():
+					_ge_mano(g)
+				else:
+					g.dadi = []
+					if not g.fuori:
+						for n in 4:
+							g.dadi.append({"v": _tira("movimento") + 1, "u": false})
 			for v in s.veicoli:
 				v.mosso = false
 				v.coste = 0
@@ -548,10 +556,14 @@ func _c_round(t: Dictionary) -> void:
 						s.primo = tot.find(minimo)
 						break
 					for g in s.giocatori:
-						for d in g.dadi:
-							d.v = _tira("movimento") + 1
+						if _ted():
+							_ge_rimescola_tutto(g)
+							_ge_mano(g)
+						else:
+							for d in g.dadi:
+								d.v = _tira("movimento") + 1
 				s.fase = "gara"
-				_msg("Comincia %s (totale dei dadi più basso)." % s.giocatori[int(s.primo)].nome, "titolo", int(s.primo))
+				_msg("Comincia %s (totale %s più basso)." % [s.giocatori[int(s.primo)].nome, "delle carte" if _ted() else "dei dadi"], "titolo", int(s.primo))
 			s.strada = Dati.DADO_STRADA[_tira("strada")]
 			_msg("— Round %d — %s tira il dado strada: %d." % [int(s.round), s.giocatori[int(s.primo)].nome, int(s.strada)], "titolo", int(s.primo))
 			eventi.append({"t": "round"})
@@ -583,6 +595,71 @@ func _c_terzo_occhio(t: Dictionary) -> void:
 		return
 	op.append({"k": -1, "testo": "Nessuno"})
 	_chiedi(t, "sbircia", int(g.i), "Terzo occhio: quale pericolo coperto vuoi sbirciare?", op)
+
+# ------------------------------------------------------------------ German Engineering (carte al posto dei dadi)
+
+func _ted() -> bool:
+	return bool(s.esp.get("tedesca", false))
+
+## "dado" o "carta", per i testi
+func unita() -> String:
+	return "carta" if _ted() else "dado"
+
+func carta_tedesca(g: Dictionary, c: int) -> Array:
+	return Dati.CARTE_TEDESCHE[g.colore][c]
+
+func _ge_pesca(g: Dictionary) -> int:
+	if g.ge_mazzo.is_empty():
+		if g.ge_scarti.is_empty():
+			return -1
+		g.ge_mazzo = g.ge_scarti
+		g.ge_scarti = []
+		_mescola(g.ge_mazzo)
+		_msg("%s rimescola gli scarti e forma un nuovo mazzo." % g.nome, "info", int(g.i))
+	return int(g.ge_mazzo.pop_back())
+
+## fine round: le carte giocate vanno negli scarti, quelle rimaste restano in mano; si pesca fino a 5
+func _ge_mano(g: Dictionary) -> void:
+	var mano := []
+	for d in g.dadi:
+		if d.has("c"):
+			if d.u:
+				g.ge_scarti.append(int(d.c))
+			else:
+				mano.append(int(d.c))
+	if not g.fuori:
+		while mano.size() < 5:
+			var c := _ge_pesca(g)
+			if c < 0:
+				break
+			mano.append(c)
+	else:
+		g.ge_scarti.append_array(mano)
+		mano = []
+	g.dadi = []
+	for c in mano:
+		g.dadi.append({"v": int(carta_tedesca(g, c)[0]), "u": false, "c": c})
+
+func _ge_rimescola_tutto(g: Dictionary) -> void:
+	for d in g.dadi:
+		g.ge_mazzo.append(int(d.c))
+	g.ge_mazzo.append_array(g.ge_scarti)
+	g.ge_scarti = []
+	g.dadi = []
+	_mescola(g.ge_mazzo)
+
+## il tiro di un attacco della squadra gi: dado di tiro, oppure la prima carta del mazzo
+func _tiro_squadra(gi: int) -> int:
+	if not _ted():
+		return _tira("tiro")
+	var g: Dictionary = s.giocatori[gi]
+	var c := _ge_pesca(g)
+	if c < 0:
+		return _tira("tiro")
+	g.ge_scarti.append(c)
+	var f: int = Dati.FACCIA_TIRO[carta_tedesca(g, c)[1]]
+	eventi.append({"t": "dado", "tipo": "carta", "faccia": f, "c": c, "colore": g.colore})
+	return f
 
 func _in_gara(g: Dictionary) -> bool:
 	return not g.fuori
@@ -645,7 +722,7 @@ func _opzioni_assegna(g: Dictionary) -> Array:
 				continue
 			valori_visti[val] = true
 			op.append({"d": i, "v": int(v.id), "costa": false, "val": val,
-				"testo": "%s: dado %d" % [Dati.NOMI_TAGLIE[v.taglia], val]})
+				"testo": "%s: %s %d" % [Dati.NOMI_TAGLIE[v.taglia], unita(), val]})
 	if op.is_empty():
 		for v in s.veicoli:
 			if int(v.g) == int(g.i) and v.stato == "ok" and v.mosso and int(v.coste) < 2 and int(v.pos) != FUORI:
@@ -665,7 +742,7 @@ func _opzioni_comando(g: Dictionary, gia: Array) -> Array:
 			var val := int(g.dadi[i].v)
 			if val >= int(c[1]) and val <= int(c[2]) and int(c[1]) > 0 and not visti.has(val):
 				visti[val] = true
-				op.append({"c": c[0], "d": i, "val": val, "testo": "%s con il dado %d" % [Dati.COMANDI[c[0]].nome, val]})
+				op.append({"c": c[0], "d": i, "val": val, "testo": "%s con %s %d" % [Dati.COMANDI[c[0]].nome, "la carta" if _ted() else "il dado", val]})
 	return op
 
 func _c_turno(t: Dictionary) -> void:
@@ -705,16 +782,16 @@ func _c_turno(t: Dictionary) -> void:
 					t.val = 6
 				eventi.append({"t": "assegna", "g": int(g.i), "v": int(v.id), "d": int(t.dado), "costa": t.costa})
 				if t.costa:
-					_msg("%s muove %s per inerzia (dado %d)." % [g.nome, nome_v(v), int(g.dadi[t.dado].v)], "info", int(g.i))
+					_msg("%s muove %s per inerzia (%s %d)." % [g.nome, nome_v(v), unita(), int(g.dadi[t.dado].v)], "info", int(g.i))
 				else:
-					_msg("%s assegna il dado %d %s." % [g.nome, int(t.val), prep("a", v)], "info", int(g.i))
+					_msg("%s assegna %s %d %s." % [g.nome, "la carta" if _ted() else "il dado", int(t.val), prep("a", v)], "info", int(g.i))
 				t.fase = "comando"
 				_c_turno(t)
 				return
 			var op := _opzioni_assegna(g)
 			if op.is_empty():
 				op.append({"v": -1, "d": -1, "costa": false, "testo": "Nessuna auto può muovere"})
-			_chiedi(t, "assegna", int(g.i), "Assegna un dado a un'auto", op)
+			_chiedi(t, "assegna", int(g.i), "Gioca una carta su un'auto" if _ted() else "Assegna un dado a un'auto", op)
 		"comando":
 			if t.has("risposta"):
 				var r: Dictionary = t.risposta
@@ -723,7 +800,7 @@ func _c_turno(t: Dictionary) -> void:
 					g.dadi[int(r.d)].u = true
 					g.comando_usato = true
 					t.comandi.append({"c": r.c, "val": int(r.val)})
-					_msg("%s attiva %s (dado %d)." % [g.nome, Dati.COMANDI[r.c].nome, int(r.val)], "info", int(g.i))
+					_msg("%s attiva %s (%s %d)." % [g.nome, Dati.COMANDI[r.c].nome, unita(), int(r.val)], "info", int(g.i))
 					eventi.append({"t": "comando", "g": int(g.i), "c": r.c, "d": int(r.d)})
 				t.fase = "gettone"
 				_c_turno(t)
@@ -902,7 +979,7 @@ func _esegui_comando(t: Dictionary, g: Dictionary, cm: Dictionary) -> void:
 			for d in g.dadi:
 				if not d.u:
 					d.v = int(cm.val)
-			_msg("Bisogno di velocità: i dadi liberi di %s valgono tutti %d." % [g.nome, int(cm.val)], "info", gi)
+			_msg("Bisogno di velocità: %s di %s valgono tutti %d." % ["le carte in mano" if _ted() else "i dadi liberi", g.nome, int(cm.val)], "info", gi)
 			eventi.append({"t": "dadi", "g": gi})
 		"spettacolo":
 			_spingi({"tipo": "spettacolo", "g": gi})
@@ -1809,9 +1886,9 @@ func _c_sparo(t: Dictionary) -> void:
 				t.fase = "colpito"
 				_c_sparo(t)
 				return
-			var f := _tira("tiro")
+			var f := _tiro_squadra(gi)
 			t.faccia = Dati.DADO_TIRO[f]
-			_msg("%s spara %s: esce %s." % [g.nome, prep("a", w), Dati.NOMI_TIRO[t.faccia].to_upper()], "dado", gi)
+			_msg("%s spara %s: " % [g.nome, prep("a", w)] + ("gira la carta: %s." if _ted() else "esce %s.") % Dati.NOMI_TIRO[t.faccia].to_upper(), "dado", gi)
 			t.fase = "esito"
 			_c_sparo(t)
 		"esito":
@@ -1821,9 +1898,9 @@ func _c_sparo(t: Dictionary) -> void:
 				t.erase("risposta")
 				t.ritirato = true
 				if bool(r.si):
-					var f := _tira("tiro")
+					var f := _tiro_squadra(gi)
 					t.faccia = Dati.DADO_TIRO[f]
-					_msg("Si ritira: esce %s." % Dati.NOMI_TIRO[t.faccia].to_upper(), "dado", gi)
+					_msg(("Gira un'altra carta: %s." if _ted() else "Si ritira: esce %s.") % Dati.NOMI_TIRO[t.faccia].to_upper(), "dado", gi)
 			if colpisce(t.faccia, w):
 				t.fase = "colpito"
 				_c_sparo(t)
@@ -1832,7 +1909,7 @@ func _c_sparo(t: Dictionary) -> void:
 			if int(t.da) >= 0:
 				puo_ritirare = puo_ritirare or ha_pot(s.veicoli[int(t.da)], "mitragliatrice")
 			if puo_ritirare and not t.get("ritirato", false):
-				_chiedi(t, "ritira", gi, "Mancato! Ritiri il dado di tiro?", [{"si": true, "testo": "Sì, ritira"}, {"si": false, "testo": "No"}], {"w": int(w.id)})
+				_chiedi(t, "ritira", gi, "Mancato! Giri un'altra carta?" if _ted() else "Mancato! Ritiri il dado di tiro?", [{"si": true, "testo": "Sì, ritira"}, {"si": false, "testo": "No"}], {"w": int(w.id)})
 				return
 			_msg("Mancato.", "info", gi)
 			eventi.append({"t": "mancato", "w": int(w.id)})

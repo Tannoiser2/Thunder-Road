@@ -46,4 +46,11 @@ Al secondo danno l'auto è fuori uso: si gira all'indietro, non riceve dadi e no
 Cinque nuove tessere, nuovi pericoli, danni in fiamme ed effetti duraturi (carte che restano finché non ripari quel danno). Un'auto in fiamme tira il dado del fuoco prima di muovere: +1/+2 mosse, si spegne, oppure è eliminata.
 
 [b]OFFICINA DEL CHOPPER[/b]
-Ogni squadra sceglie un caposquadra (potere speciale e plancia di comandi propria) e riceve gettoni comando: una volta per turno ne puoi mettere uno su un comando libero (vale il numero più basso). I potenziamenti si scelgono passandosi le carte e se ne monta uno per auto."""
+Ogni squadra sceglie un caposquadra (potere speciale e plancia di comandi propria) e riceve gettoni comando: una volta per turno ne puoi mettere uno su un comando libero (vale il numero più basso). I potenziamenti si scelgono passandosi le carte e se ne monta uno per auto.
+
+[b]INGEGNERIA TEDESCA (GERMAN ENGINEERING)[/b]
+Meno fortuna, più calcolo: ogni squadra usa un mazzo di 18 carte del suo colore al posto dei dadi di movimento e del dado di tiro. Ogni carta ha un valore di movimento (da 1 a 6, tre carte per valore) e un risultato di tiro.
+All'inizio si pescano 5 carte: comincia chi ha il totale più basso (in caso di parità si rimescola e si ripesca). Nel turno giochi una carta su un'auto come se fosse un dado di quel valore, e una volta per round un'altra carta su un comando. A fine round le carte giocate vanno negli scarti e si pesca fino a 5: la carta che non hai usato resta in mano per il round dopo.
+Per sparare giri la prima carta del mazzo e guardi il risultato di tiro; se puoi ritirare, giri un'altra carta. Quando il mazzo finisce si rimescolano gli scarti. Le carte in mano agli avversari restano coperte.
+I titoli sono in tedesco come nell'originale: In Zeitlupe (al rallentatore, 1), Schrittgeschwindigkeit (a passo d'uomo, 2), Entspanntes Bummeln (passeggiata rilassata, 3), Richtgeschwindigkeit (velocità consigliata, 4), Durchgedrücktes Gaspedal (gas a tavoletta, 5), Ordentliches Heizen (bella sgasata, 6).
+"""

@@ -14,6 +14,8 @@ Gioca: https://tannoiser2.github.io/Thunder-Road/
   11 nuovi pericoli (verme delle sabbie, terremoto, fosse...), danni in fiamme ed effetti duraturi (21 carte), dado del fuoco.
 - **Officina del Chopper**: 11 capisquadra con poteri e plance di comandi propri, gettoni comando, 27 potenziamenti
   scelti passandosi le carte (Ms. Betty ne ha uno in più).
+- **Ingegneria tedesca (German Engineering)**: 4 mazzi da 18 carte con la grafica originale al posto dei dadi di
+  movimento e del dado di tiro; mano di 5 carte, scarti, rimescolo; le carte dei BOT restano coperte.
 - **Grafica originale** dal modulo TTS: le 20 facce delle tessere, le auto e gli elicotteri 3D, i gettoni, le plance,
   le carte; tutti i testi rifatti in italiano sulla grafica originale (`tools/grafica_italiana.py`).
 - **BOT** in tre livelli (`scripts/ia.gd`): cercano il percorso migliore fra tutte le combinazioni di dadi e auto.
@@ -45,5 +47,5 @@ La copia sulla ludoteca privata (Cloudflare) la fa la ludoteca, prendendo il pac
 
 ## Da fare
 
-- Big Rig e i Final Five (espansione con autotreno e moto), Extra Ammo (5 mazzetti) e German Engineering (carte al
-  posto dei dadi): il materiale è nel modulo TTS.
+- Big Rig e i Final Five (autotreno e moto) ed Extra Ammo (5 mazzetti di carte): nel modulo TTS non ci sono né i
+  modelli né le plance né le carte, e i testi non si trovano in rete. Servono foto o scansioni dei componenti.

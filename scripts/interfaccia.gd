@@ -8,6 +8,8 @@ signal menu_chiesto
 signal registro_chiesto
 
 var m: Motore
+## squadre di cui le carte in mano (German Engineering) si vedono coperte: BOT e giocatori sul telefono
+var mani_coperte: Array = []
 var mondo: Mondo
 var mio := -1            # giocatore che sta decidendo su questo schermo (-1 = nessuno)
 var umani := []          # giocatori che decidono su questo schermo
@@ -176,6 +178,7 @@ func _disponi() -> void:
 	var alto := 72.0
 	if verticale:
 		squadre_box.vertical = false
+		squadre_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		squadre_scroll.position = Vector2(0, vs.y - 250)
 		squadre_scroll.size = Vector2(vs.x, 250)
 		squadre_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -188,10 +191,15 @@ func _disponi() -> void:
 		squadre_scroll.position = Vector2(vs.x - largo - 6, alto)
 		squadre_scroll.size = Vector2(largo, vs.y - alto - 6)
 		squadre_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		# niente scorrimento laterale: le schede prendono la larghezza della colonna (prima restavano larghe e tagliate)
+		squadre_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		squadre_box.size = Vector2(largo, squadre_box.size.y)
 		var w := minf(980.0, vs.x - largo - 40)
 		decisione.custom_minimum_size = Vector2(w, 0)
 		dec_testo.custom_minimum_size.x = w - 40
 		suggerimento.custom_minimum_size.x = w - 40
+	# il contenitore non si riordina da solo quando cambia verso: senza questo le schede restavano larghe e tagliate
+	squadre_box.queue_sort()
 	_posiziona_decisione()
 	_posiziona_avvisi()
 	registro.position = Vector2(20, alto + 10)
@@ -327,6 +335,7 @@ func aggiorna() -> void:
 	elif m.n_giocatori() == 2:
 		t += "   -   Tessera %d di 5" % restano
 	info.text = t
+	squadre_box.queue_sort()
 	for g in m.s.giocatori:
 		var p: PanelContainer = schede[int(g.i)]
 		var ex: Label = p.get_meta("extra")
@@ -343,7 +352,10 @@ func aggiorna() -> void:
 			c.queue_free()
 		var col: Color = Dati.RGB[g.colore]
 		for d in g.dadi:
-			dadi.add_child(UI.dado(int(d.v), col, 38, d.u))
+			if d.has("c"):
+				dadi.add_child(UI.carta_tedesca(g.colore, int(d.c), 50, d.u, not d.u and int(g.i) in mani_coperte))
+			else:
+				dadi.add_child(UI.dado(int(d.v), col, 38, d.u))
 		var lc := UI.etichetta("turni %d/3" % int(g.turni), 18, UI.SABBIA, UI.grassetto())
 		lc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -475,7 +487,8 @@ func _assegna_compatto(a: Dictionary, consigliata: int, solo: int) -> void:
 		for i in righe[v]:
 			var o: Dictionary = a.opzioni[i]
 			var b := Button.new()
-			b.custom_minimum_size = Vector2(64, 64)
+			var carta: bool = g.dadi[int(o.d)].has("c")
+			b.custom_minimum_size = Vector2(58, 82) if carta else Vector2(64, 64)
 			b.focus_mode = Control.FOCUS_NONE
 			var sb := UI.stile(Color(0.25, 0.2, 0.18), Color(0.5, 0.4, 0.3), 10, 2)
 			if i == consigliata:
@@ -484,9 +497,9 @@ func _assegna_compatto(a: Dictionary, consigliata: int, solo: int) -> void:
 			b.add_theme_stylebox_override("hover", UI.stile(Color(0.4, 0.3, 0.2), Color(1, 0.85, 0.4), 10, 3))
 			b.add_theme_stylebox_override("pressed", sb)
 			b.add_theme_stylebox_override("disabled", UI.stile(Color(0.15, 0.13, 0.12), Color(0.3, 0.25, 0.2), 10, 2))
-			var d := UI.dado(int(o.val), col, 48)
+			var d: Control = UI.carta_tedesca(g.colore, int(g.dadi[int(o.d)].c), 70) if carta else UI.dado(int(o.val), col, 48)
 			d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			d.position = Vector2(8, 8)
+			d.position = Vector2(6, 6) if carta else Vector2(8, 8)
 			b.add_child(d)
 			b.tooltip_text = o.testo
 			if solo >= 0 and i != solo:
@@ -504,7 +517,9 @@ func _bottone_opzione(a: Dictionary, o: Dictionary, i: int) -> Button:
 	b.add_child(hb)
 	var g: Dictionary = m.s.giocatori[int(a.g)]
 	if o.has("val") and a.tipo in ["assegna", "comando"]:
-		var dd := UI.dado(int(o.val), Dati.RGB[g.colore], 36)
+		var dd: Control = UI.dado(int(o.val), Dati.RGB[g.colore], 36)
+		if int(o.get("d", -1)) >= 0 and g.dadi[int(o.d)].has("c"):
+			dd = UI.carta_tedesca(g.colore, int(g.dadi[int(o.d)].c), 48)
 		dd.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hb.add_child(dd)
 	if a.tipo == "assegna" and int(o.get("v", -1)) >= 0:
@@ -582,6 +597,7 @@ func _info_cella(k: int) -> void:
 
 func _aiuto(a: Dictionary) -> String:
 	match a.tipo:
+		"assegna" when m._ted(): return "Il numero sulla carta sono le mosse dell'auto. Le carte che non giochi restano in mano per il round dopo; a fine round si pesca fino a 5."
 		"assegna": return "Il numero del dado sono le mosse dell'auto. Le auto già mosse in questo round non possono ricevere un altro dado (al massimo vanno avanti per inerzia di 1 spazio)."
 		"comando": return "Una volta per round puoi mettere un altro dado su un comando della tua plancia: il valore deve stare nell'intervallo indicato."
 		"passo": return "Si va sempre in uno dei tre spazi davanti. Verde: via libera. Giallo: attenzione (pericolo, fango, scontro...). Rosso: eliminata!"
@@ -628,6 +644,34 @@ func avviso(testo: String, tipo := "info") -> void:
 	tw.tween_interval(3.2)
 	tw.tween_property(p, "modulate:a", 0.0, 0.6)
 	tw.finished.connect(p.queue_free)
+
+## German Engineering: la carta girata al posto del dado di tiro
+func mostra_carta_tiro(colore: String, c: int, faccia: int, durata := 1.0) -> void:
+	for x in dado_pop.get_children():
+		x.queue_free()
+	var vb := VBoxContainer.new()
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dado_pop.add_child(vb)
+	vb.add_child(UI.etichetta("Carta di tiro", 24, UI.SABBIA, UI.grassetto()))
+	var tr := UI.carta_tedesca(colore, c, 220, false, false, false)
+	tr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vb.add_child(tr)
+	var l := UI.etichetta(Dati.NOMI_TIRO[Dati.DADO_TIRO[faccia]], 24, UI.CREMA, UI.grassetto())
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(l)
+	_mostra_pop(durata)
+
+func _mostra_pop(durata: float) -> void:
+	dado_pop.visible = true
+	dado_pop.reset_size()
+	var vs := get_viewport_rect().size
+	dado_pop.position = Vector2((vs.x - dado_pop.size.x) / 2.0 - (180 if not verticale else 0), vs.y * 0.24)
+	dado_pop.scale = Vector2(0.6, 0.6)
+	dado_pop.pivot_offset = dado_pop.size / 2.0
+	var tw := dado_pop.create_tween()
+	tw.tween_property(dado_pop, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
+	tw.tween_interval(durata)
+	tw.tween_callback(func(): dado_pop.visible = false)
 
 func mostra_dado(tipo: String, faccia: int, durata := 0.9) -> void:
 	for c in dado_pop.get_children():

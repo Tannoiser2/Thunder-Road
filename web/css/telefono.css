@@ -47,3 +47,5 @@ button:disabled { background: #2a2420; color: #8a7a6a; }
 canvas { width: 100%; border-radius: 10px; touch-action: manipulation; background: #2a1c16; }
 .registro { font-weight: 500; font-size: 16px; color: #d8c8a8; max-height: 160px; overflow: auto; }
 .registro p { margin: 3px 0; }
+.carta-ted { border-radius: 5px; box-shadow: 0 1px 3px #000a; }
+.carta-ted.usato { filter: grayscale(0.6) brightness(0.45); }

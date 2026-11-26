@@ -13,6 +13,7 @@ var scroll: ScrollContainer
 var righe := []
 var carn: CheckButton
 var offi: CheckButton
+var ted: CheckButton
 var partenza: OptionButton
 var stato_lbl: Label
 
@@ -158,7 +159,9 @@ func _schermata_nuova() -> void:
 	carn.text = "Carneficina a Devil's Run (fuoco, melma, rampe, vetro, saline, effetti duraturi)"
 	offi = CheckButton.new()
 	offi.text = "Officina del Chopper (capisquadra, gettoni comando, potenziamenti)"
-	for c in [carn, offi]:
+	ted = CheckButton.new()
+	ted.text = "Ingegneria tedesca (carte al posto dei dadi di movimento e di tiro)"
+	for c in [carn, offi, ted]:
 		c.add_theme_font_override("font", UI.grassetto())
 		c.add_theme_font_size_override("font_size", 22)
 		c.add_theme_color_override("font_color", UI.CREMA)
@@ -203,7 +206,7 @@ func _avvia() -> void:
 				g.livello = 3
 			4: g.tipo_ui = "remoto"
 		gg.append(g)
-	var conf := {"giocatori": gg, "carneficina": carn.button_pressed, "officina": offi.button_pressed,
+	var conf := {"giocatori": gg, "carneficina": carn.button_pressed, "officina": offi.button_pressed, "tedesca": ted.button_pressed,
 		"partenza": ["", "1a", "1b"][partenza.selected]}
 	nuova.emit(conf)
 

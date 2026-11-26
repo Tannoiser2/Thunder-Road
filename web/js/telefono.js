@@ -29,6 +29,11 @@ function img(src) {
   return immagini[src];
 }
 
+function carta(c, col, usato, alto) {
+  return `<img class="carta-ted${usato ? ' usato' : ''}" style="height:${alto || 54}px" src="img/tedesche/${col}_${c}.webp" alt="carta ${c}">`;
+}
+function dadoOCarta(d, col, alto) { return d.c !== undefined ? carta(d.c, col, d.u, alto) : dado(d.v, col, d.u); }
+
 function dado(v, col, usato) {
   const P = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   const scuro = col === 'bianco' || col === 'azzurro';
@@ -96,7 +101,7 @@ function mostra() {
   toccavaAMe = tocca;
   let h = `<div class="box${tocca ? ' tocca' : ''}"><div class="testa"><div class="col" style="background:${rgb(g.colore)}"></div><div class="chi">
     <div class="nome">${esc(g.nome)}</div><div class="info">Round ${v.round} - dado strada ${v.strada}${g.fuori ? ' - FUORI CORSA' : ''}${g.capo ? ' - caposquadra' : ''}${g.gettoni ? ' - gettoni ' + g.gettoni : ''}</div></div></div>
-    <div class="dadi" style="margin-top:8px">${g.dadi.map((d) => dado(d.v, g.colore, d.u)).join('')}<span class="info" style="margin-left:auto">turni ${g.turni}/3${g.comando_usato ? ' - comando usato' : ''}</span></div>
+    <div class="dadi" style="margin-top:8px">${g.dadi.map((d) => dadoOCarta(d, g.colore)).join('')}<span class="info" style="margin-left:auto">turni ${g.turni}/3${g.comando_usato ? ' - comando usato' : ''}</span></div>
     <div class="plance" style="margin-top:8px">${g.veicoli.map((x) => plancia(x, g.colore)).join('')}</div></div>`;
   if (v.fase === 'fine') {
     h += `<div class="box tocca"><h2>Fine della corsa</h2><p class="domanda">${esc(v.fine)}</p></div>`;
@@ -109,7 +114,7 @@ function mostra() {
       if (a.tipo === 'elicottero') return;
       const tx = String(o.testo || '');
       const cls = tx.includes('eliminata') ? 'rosso' : (o.si === false || tx.startsWith('No') || tx.startsWith('Nessun') || tx === 'Niente' || o.w === -1 ? 'grigio' : '');
-      const d = (o.val && (a.tipo === 'assegna' || a.tipo === 'comando')) ? `<span class="d">${dado(o.val, g.colore, false)}</span>` : '';
+      const d = (o.val && (a.tipo === 'assegna' || a.tipo === 'comando')) ? `<span class="d">${(o.d >= 0 && g.dadi[o.d] && g.dadi[o.d].c !== undefined) ? carta(g.dadi[o.d].c, g.colore, false, 64) : dado(o.val, g.colore, false)}</span>` : '';
       h += `<button class="${cls}" data-i="${i}" ${inviata === a.compito ? 'disabled' : ''}>${d}<span>${esc(tx)}</span></button>`;
     });
     h += '</div></div>';

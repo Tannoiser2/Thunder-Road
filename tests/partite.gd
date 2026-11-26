@@ -14,7 +14,7 @@ func _init() -> void:
 		var gg := []
 		for i in ng:
 			gg.append({"nome": "IA%d" % i, "tipo": "ia"})
-		var conf := {"giocatori": gg, "carneficina": p % 2 == 1, "officina": (p / 2) % 2 == 1, "seme": 1000 + p}
+		var conf := {"giocatori": gg, "carneficina": p % 2 == 1, "officina": (p / 2) % 2 == 1, "tedesca": (p / 4) % 2 == 1, "seme": 1000 + p}
 		var m := Motore.nuova(conf)
 		m.avanza()
 		var passi := 0
@@ -49,6 +49,6 @@ func _init() -> void:
 		var w := int(m.s.vincitore)
 		vinte[w] = int(vinte.get(w, 0)) + 1
 		round_tot += int(m.s.round)
-		print("partita %d: %d giocatori, carn %s, off %s -> round %d, tessere %d, vince %d (%s) passi %d" % [p, ng, conf.carneficina, conf.officina, m.s.round, m.s.tessere.size(), w, m.s.fine_testo, passi])
+		print("partita %d: %d giocatori, carn %s, off %s, ted %s -> round %d, tessere %d, vince %d (%s) passi %d" % [p, ng, conf.carneficina, conf.officina, conf.tedesca, m.s.round, m.s.tessere.size(), w, m.s.fine_testo, passi])
 	print("FATTO: %d partite, errori %d, round medi %.1f, vittorie %s, %d ms" % [n, errori, float(round_tot) / n, vinte, Time.get_ticks_msec() - t0])
 	quit(1 if errori else 0)

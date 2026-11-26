@@ -42,7 +42,7 @@ jobs:
         run: pip install fonttools >/dev/null && python3 tools/controlla_glifi.py
 
       - name: Prove del motore (partite automatiche fra BOT)
-        run: ./godot --headless --path . --import >/dev/null 2>&1 || true; timeout 900 ./godot --headless --path . -s tests/partite.gd -- 12 < /dev/null
+        run: ./godot --headless --path . --import >/dev/null 2>&1 || true; timeout 900 ./godot --headless --path . -s tests/partite.gd -- 12 < /dev/null && timeout 600 ./godot --headless --path . -s tests/tedesca.gd < /dev/null | tee /tmp/ted.txt && grep -q "ERRORI 0" /tmp/ted.txt
 
       - name: Esporta il gioco e copia la pagina dei telefoni
         run: tools/costruisci_web.sh ./godot

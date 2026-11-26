@@ -13,6 +13,8 @@ cp -r web/telefono.html web/js web/css web/font web/img build/web/
 # immagini per la mini-mappa e le plance dei telefoni
 mkdir -p build/web/img/tessere build/web/img/carte
 cp assets/tessere/*.webp build/web/img/tessere/
+mkdir -p build/web/img/tedesche
+cp assets/carte/tedesche/*.webp build/web/img/tedesche/
 cp assets/carte/plancia_*.webp assets/carte/gettone_fuoco.webp build/web/img/carte/
 # numero di versione (data e ora) per non far usare al browser i file vecchi
 V=$(date -u +%Y%m%d%H%M)

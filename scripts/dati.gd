@@ -23,6 +23,19 @@ const SIGLE_DIR := ["A", "AS", "AD", "I", "IS", "ID"]
 ## dado di tiro: L grande, M media, MS media o piccola, Q qualsiasi
 const DADO_TIRO := ["L", "M", "MS", "L", "L", "Q"]
 const NOMI_TIRO := {"L": "Grande", "M": "Media", "MS": "Media o piccola", "Q": "Qualsiasi"}
+
+## German Engineering: le 18 carte di ogni mazzo nell'ordine del foglio originale, [mosse, tiro]
+const CARTE_TEDESCHE := {
+	"bianco": [[1, "L"], [1, "L"], [1, "M"], [6, "MS"], [6, "L"], [6, "M"], [4, "L"], [4, "L"], [4, "MS"], [2, "MS"], [2, "L"], [2, "Q"], [5, "Q"], [5, "L"], [5, "L"], [3, "Q"], [3, "L"], [3, "M"]],
+	"azzurro": [[1, "L"], [1, "L"], [1, "M"], [3, "M"], [3, "L"], [3, "Q"], [5, "L"], [5, "L"], [5, "Q"], [6, "MS"], [6, "M"], [6, "L"], [4, "L"], [4, "L"], [4, "MS"], [2, "L"], [2, "Q"], [2, "MS"]],
+	"verde": [[3, "Q"], [3, "L"], [3, "M"], [5, "Q"], [5, "L"], [5, "L"], [4, "L"], [4, "L"], [4, "MS"], [6, "MS"], [6, "L"], [6, "M"], [2, "MS"], [2, "L"], [2, "Q"], [1, "L"], [1, "L"], [1, "M"]],
+	"arancio": [[5, "Q"], [1, "L"], [1, "L"], [1, "M"], [2, "MS"], [2, "L"], [2, "Q"], [3, "Q"], [3, "M"], [3, "L"], [6, "MS"], [6, "L"], [6, "M"], [4, "L"], [4, "L"], [4, "MS"], [5, "L"], [5, "L"]],
+}
+## titoli tedeschi delle carte (restano in tedesco, come nell'originale) e la loro traduzione
+const TITOLI_TEDESCHI := {1: ["In Zeitlupe", "Al rallentatore"], 2: ["Schrittgeschwindigkeit", "A passo d'uomo"],
+	3: ["Entspanntes Bummeln", "Passeggiata rilassata"], 4: ["Richtgeschwindigkeit", "Velocità consigliata"],
+	5: ["Durchgedrücktes Gaspedal", "Gas a tavoletta"], 6: ["Ordentliches Heizen", "Bella sgasata"]}
+const FACCIA_TIRO := {"L": 0, "M": 1, "MS": 2, "Q": 5}
 ## dado strada (bonus a chi resta sulla strada)
 const DADO_STRADA := [3, 2, 2, 4, 1, 3]
 ## dado acrobazia

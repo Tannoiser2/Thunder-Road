@@ -129,6 +129,10 @@ func _entra_in_gioco() -> void:
 	mondo.imposta(m)
 	mondo.vista_iniziale()
 	hud.imposta(m, mondo)
+	hud.mani_coperte = []
+	for i in tipi.size():
+		if (modo == "ospite" and i != mio_posto) or (modo != "ospite" and tipi[i] != "umano"):
+			hud.mani_coperte.append(i)
 	hud.reg_testo.clear()
 	for t in m.s.storia:
 		hud.registra(t, "info")
@@ -265,7 +269,10 @@ func _riproduci() -> void:
 			"dado":
 				if e.tipo != "movimento":
 					rete.suono("dado")
-					hud.mostra_dado(e.tipo, int(e.faccia), 0.45 if veloce else 0.75)
+					if e.tipo == "carta":
+						hud.mostra_carta_tiro(e.colore, int(e.c), int(e.faccia), 0.6 if veloce else 1.0)
+					else:
+						hud.mostra_dado(e.tipo, int(e.faccia), 0.45 if veloce else 0.75)
 					await _aspetta(0.5 if veloce else 0.95)
 			"muovi":
 				mosse += 1
