@@ -1320,6 +1320,7 @@ func _oltre_la_testa(v: Dictionary) -> bool:
 			_msg("L'alternatore guasto %s cede: eliminata!" % prep("di", w), "male", int(w.g))
 			_elimina(w, "alternatore")
 	var b := int(s.base)
+	s.cambio_tessera = true
 	# chi è sulla tessera di coda o ancora in partenza è eliminato
 	for w in s.veicoli:
 		if w.stato != "elim" and (int(w.pos) == PARTENZA or (int(w.pos) >= 0 and ct(int(w.pos)) == b)):
@@ -1354,11 +1355,19 @@ func _oltre_la_testa(v: Dictionary) -> bool:
 	_metti_pericoli(testa())
 	eventi.append({"t": "tessere"})
 	_msg("Nuova tessera: «%s»." % Dati.lato(nuova).it, "titolo")
+	s.cambio_tessera = false
 	if n_giocatori() == 2 and s.tessere.size() >= 5 and int(s.finale) < 0:
 		s.finale = testa()
 		_msg("È la quinta tessera: c'è il traguardo!", "titolo")
 		eventi.append({"t": "traguardo"})
 	_controlla_fuori()
+	if n_giocatori() >= 3 and int(s.finale) < 0:
+		for g in s.giocatori:
+			if g.fuori:
+				s.finale = testa()
+				_msg("Ora la tessera di testa è l'ultima: c'è il traguardo!", "titolo")
+				eventi.append({"t": "traguardo"})
+				break
 	return s.fase != "fine"
 
 # ================================================================== scontri
@@ -1666,7 +1675,7 @@ func _controlla_fuori() -> void:
 			g.elicottero = FUORI
 			eventi.append({"t": "elicottero", "g": int(g.i), "k": FUORI})
 			_msg("%s è fuori dalla corsa!" % g.nome, "male", int(g.i))
-			if n_giocatori() >= 3 and int(s.finale) < 0:
+			if n_giocatori() >= 3 and int(s.finale) < 0 and not s.get("cambio_tessera", false):
 				s.finale = testa()
 				_msg("Ora la tessera di testa è l'ultima: c'è il traguardo!", "titolo")
 				eventi.append({"t": "traguardo"})
