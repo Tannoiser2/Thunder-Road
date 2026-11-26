@@ -1,0 +1,495 @@
+{
+ "lati": {
+  "1a": {
+   "nome": "The Parking Lot",
+   "it": "Il Parcheggio",
+   "righe": [
+    "RROMOMOO",
+    "RRRRRROO",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    "RRRRRRRO",
+    "RROOOMOO"
+   ],
+   "pericoli": {
+    "15": 4,
+    "22": 3,
+    "24": 2,
+    "25": 3,
+    "31": 3,
+    "43": 2,
+    "45": 2
+   },
+   "esp": "base"
+  },
+  "1b": {
+   "nome": "The Runway to Ruin",
+   "it": "La Pista della Rovina",
+   "righe": [
+    "OOOMOMOO",
+    "OOOOOOOO",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    "OOOOMMOO",
+    "OOOMMOOO"
+   ],
+   "pericoli": {
+    "22": 2,
+    "24": 3,
+    "26": 4,
+    "32": 2,
+    "34": 3,
+    "36": 4
+   },
+   "esp": "base"
+  },
+  "2a": {
+   "nome": "The Snakeway",
+   "it": "La Via del Serpente",
+   "righe": [
+    "OOOMMOOO",
+    "OOOMOOOO",
+    "RROXORRR",
+    "RRRRRXRR",
+    "ORRRROOO",
+    "OOOOOXOO"
+   ],
+   "pericoli": [
+    "26",
+    "31",
+    "33",
+    "36",
+    "42",
+    "44"
+   ],
+   "esp": "base"
+  },
+  "2b": {
+   "nome": "The Unrest Stop",
+   "it": "L'Autogrill Maledetto",
+   "righe": [
+    "OMOMOOXO",
+    "OOOOOOOM",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    "ORRXRRXR",
+    "OXRRXRRO"
+   ],
+   "pericoli": [
+    "22",
+    "23",
+    "26",
+    "31",
+    "33",
+    "34",
+    "35"
+   ],
+   "esp": "base"
+  },
+  "3a": {
+   "nome": "The Mudhole",
+   "it": "La Pozza di Fango",
+   "righe": [
+    "ORRRRRRO",
+    "RRMMMRRO",
+    "RMMOOMMR",
+    "RMMMOMMR",
+    "RRMRRMMR",
+    "ORRRRRRO"
+   ],
+   "pericoli": [
+    "05",
+    "15",
+    "43",
+    "53"
+   ],
+   "esp": "base"
+  },
+  "3b": {
+   "nome": "The Bunker",
+   "it": "Il Bunker",
+   "righe": [
+    "OOOOOOOO",
+    "OOXOOOOO",
+    "RRXXXXXR",
+    "RRXXXXXR",
+    "OOMOOXXO",
+    "OOOOOMOO"
+   ],
+   "pericoli": [
+    "05",
+    "15",
+    "43",
+    "52"
+   ],
+   "esp": "base"
+  },
+  "4a": {
+   "nome": "The Barrens",
+   "it": "Le Lande Desolate",
+   "righe": [
+    "OOOOMMMM",
+    "OOOMMMMO",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    "OOMMMMOO",
+    "OMMMMOOO"
+   ],
+   "pericoli": [
+    "21",
+    "24",
+    "25",
+    "33",
+    "35"
+   ],
+   "esp": "base"
+  },
+  "4b": {
+   "nome": "The Scenic Route",
+   "it": "La Strada Panoramica",
+   "righe": [
+    "OXXXOOOM",
+    "ORRRXXOO",
+    "RRRRROXO",
+    "RXOMRRRR",
+    "OXOXRRRR",
+    "OOXXXXXX"
+   ],
+   "pericoli": [
+    "12",
+    "22",
+    "35",
+    "36",
+    "46"
+   ],
+   "esp": "base"
+  },
+  "5a": {
+   "nome": "Route Sixty Styx",
+   "it": "La Statale dello Stige",
+   "righe": [
+    "OXOOOOOO",
+    "OOMXXMOO",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    "OOMXXMOO",
+    "OOOOOOOO"
+   ],
+   "pericoli": [
+    "07",
+    "21",
+    "26",
+    "31",
+    "36"
+   ],
+   "esp": "base"
+  },
+  "5b": {
+   "nome": "The Choke",
+   "it": "La Strettoia",
+   "righe": [
+    "OXXXXXXO",
+    "OOXXXXOO",
+    "RRRRRRRR",
+    "RRMRRMRR",
+    "OOOXXXOO",
+    "OXXXXXXO"
+   ],
+   "pericoli": [
+    "21",
+    "23",
+    "25",
+    "27",
+    "31",
+    "36"
+   ],
+   "esp": "base"
+  },
+  "6a": {
+   "nome": "The Drifts",
+   "it": "Le Derapate",
+   "righe": [
+    "OPOPMMOO",
+    "OOOOPOOO",
+    "RRRORORR",
+    "RORMRORO",
+    "OOOPOMOG",
+    "OMPOGMPO"
+   ],
+   "pericoli": [
+    "02",
+    "06",
+    "07",
+    "12",
+    "16",
+    "17",
+    "42",
+    "44",
+    "46",
+    "53"
+   ],
+   "esp": "carneficina"
+  },
+  "6b": {
+   "nome": "The Rumble Strip",
+   "it": "La Striscia Sonora",
+   "righe": [
+    "OOOOMMOO",
+    "ORRRRRRO",
+    "RROPMMXR",
+    "RMMOPMXR",
+    "ORRRRRRR",
+    "OOOMMOOO"
+   ],
+   "pericoli": [
+    "06",
+    "13",
+    "14",
+    "43",
+    "44",
+    "55"
+   ],
+   "esp": "carneficina"
+  },
+  "7a": {
+   "nome": "The Salty Dogleg",
+   "it": "La Curva Salata",
+   "righe": [
+    "OOORRRXM",
+    "ORRRRROM",
+    "RRROMORR",
+    "ROMMOMRR",
+    "OSSSSSOS",
+    "OMSSOSMS"
+   ],
+   "pericoli": [
+    "05",
+    "13",
+    "16",
+    "23",
+    "42",
+    "44",
+    "45",
+    "52",
+    "55"
+   ],
+   "esp": "carneficina"
+  },
+  "7b": {
+   "nome": "The Warzone",
+   "it": "La Zona di Guerra",
+   "righe": [
+    "OXSSSOXO",
+    "OVXXMOOO",
+    "RRRRVOOR",
+    "RRRRRRRR",
+    "OOSXVMOO",
+    "OOOSOXOX"
+   ],
+   "pericoli": [
+    "03",
+    "15",
+    "16",
+    "23",
+    "25",
+    "27",
+    "31",
+    "33",
+    "35",
+    "42"
+   ],
+   "esp": "carneficina"
+  },
+  "8a": {
+   "nome": "The Zag",
+   "it": "Lo Zig-Zag",
+   "righe": [
+    "MXOOVMMM",
+    "OVMVMOXO",
+    "OVOXVMOO",
+    "VOOMVOOO",
+    "OOMVXVMX",
+    "MOMVOOOM"
+   ],
+   "pericoli": [
+    "02",
+    "03",
+    "05",
+    "12",
+    "15",
+    "27",
+    "32",
+    "36",
+    "46",
+    "55"
+   ],
+   "esp": "carneficina"
+  },
+  "8b": {
+   "nome": "The Serpent's Tongue",
+   "it": "La Lingua del Serpente",
+   "righe": [
+    "OOMMOOPG",
+    "OOOOMOOO",
+    "RRRRRMFR",
+    "RRFORRRR",
+    "OOOOFOOF",
+    "OOOPGMOG"
+   ],
+   "pericoli": [
+    "11",
+    "15",
+    "33",
+    "42",
+    "43",
+    "45",
+    "46",
+    "56"
+   ],
+   "esp": "carneficina"
+  },
+  "9a": {
+   "nome": "The Scorcher",
+   "it": "La Fornace",
+   "righe": [
+    "OPFFGPFO",
+    "OFOFFOFO",
+    "RROFOFMR",
+    "RMFOPFRG",
+    "ORMXRMMG",
+    "ORRRRRGG"
+   ],
+   "pericoli": [
+    "12",
+    "22",
+    "36",
+    "46"
+   ],
+   "esp": "carneficina"
+  },
+  "9b": {
+   "nome": "The Ring of Fire",
+   "it": "L'Anello di Fuoco",
+   "righe": [
+    "OOGFOFOO",
+    "OFOOOOFO",
+    "OOPFFFOG",
+    "FOFFFOFG",
+    "OOOFOOOG",
+    "OFOOOFOO"
+   ],
+   "pericoli": [
+    "04",
+    "13",
+    "26",
+    "31",
+    "35",
+    "42",
+    "44",
+    "46",
+    "54"
+   ],
+   "esp": "carneficina"
+  },
+  "10a": {
+   "nome": "The Glass Oasis",
+   "it": "L'Oasi di Vetro",
+   "righe": [
+    "OOVPOMGG",
+    "ORRRRROO",
+    "RRRRMRRR",
+    "RROOVRRR",
+    "OOMVVOPX",
+    "OOVGVXOO"
+   ],
+   "pericoli": [
+    "04",
+    "15",
+    "17",
+    "22",
+    "26",
+    "31",
+    "33",
+    "37"
+   ],
+   "esp": "carneficina"
+  },
+  "10b": {
+   "nome": "The Boneyard",
+   "it": "Il Cimitero delle Ossa",
+   "righe": [
+    "OOOOSGOO",
+    "OOMXXOOG",
+    "RXRRRMXR",
+    "RRXRRRRG",
+    "OXMROMMX",
+    "OOOGSXMS"
+   ],
+   "pericoli": [
+    "02",
+    "03",
+    "06",
+    "15",
+    "27",
+    "33",
+    "43",
+    "56"
+   ],
+   "esp": "carneficina"
+  }
+ },
+ "tessere": {
+  "1": [
+   "1a",
+   "1b"
+  ],
+  "2": [
+   "2a",
+   "2b"
+  ],
+  "3": [
+   "3a",
+   "3b"
+  ],
+  "4": [
+   "4a",
+   "4b"
+  ],
+  "5": [
+   "5a",
+   "5b"
+  ],
+  "6": [
+   "6a",
+   "6b"
+  ],
+  "7": [
+   "7a",
+   "7b"
+  ],
+  "8": [
+   "8a",
+   "8b"
+  ],
+  "9": [
+   "9a",
+   "9b"
+  ],
+  "10": [
+   "10a",
+   "10b"
+  ]
+ },
+ "immagini": {
+  "1": 31,
+  "2": 104,
+  "3": 32,
+  "4": 105,
+  "5": 33,
+  "6": 106,
+  "7": 88,
+  "8": 89,
+  "9": 90,
+  "10": 91
+ }
+}

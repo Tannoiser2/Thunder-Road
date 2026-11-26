@@ -1,0 +1,49 @@
+@font-face { font-family: 'Dirt'; src: url('../font/RubikDirt-Regular.ttf'); }
+@font-face { font-family: 'Barlow'; src: url('../font/BarlowCondensed-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Barlow'; src: url('../font/BarlowCondensed-Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'BarlowI'; src: url('../font/BarlowCondensed-ExtraBoldItalic.ttf'); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: #120c0b; color: #f2e6cc; font-family: 'Barlow', sans-serif; font-weight: 700;
+  font-size: 19px; overscroll-behavior: none; }
+body { min-height: 100vh; padding: env(safe-area-inset-top) 10px calc(12px + env(safe-area-inset-bottom)) 10px;
+  background: radial-gradient(circle at 50% 0%, #3a2117, #120c0b 70%); }
+#app { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; min-width: 280px; }
+h1 { font-family: 'Dirt', sans-serif; font-weight: 400; color: #f78c1e; font-size: 46px; margin: 14px 0 0 0; text-align: center;
+  text-shadow: 0 3px 0 #3a0a05; line-height: 1; }
+h2 { font-family: 'BarlowI', sans-serif; font-weight: 400; font-size: 26px; margin: 0; color: #ffb347; }
+.sotto { text-align: center; color: #c9b597; font-weight: 500; margin: 0; }
+.box { background: rgba(28, 20, 18, .94); border: 2px solid #5a3a28; border-radius: 14px; padding: 12px; min-width: 0; }
+.box.tocca { border-color: #ffc94a; box-shadow: 0 0 14px rgba(255, 201, 74, .45); }
+label { display: block; color: #c9b597; font-weight: 500; margin-bottom: 4px; }
+input { width: 100%; font: inherit; font-size: 28px; padding: 10px 12px; border-radius: 10px; border: 2px solid #6a4a38; background: #120c0b; color: #fff; }
+input.codice { text-transform: uppercase; letter-spacing: 8px; text-align: center; font-size: 40px; }
+button { font: inherit; color: #fff; border: 2px solid rgba(255, 220, 160, .35); border-radius: 12px; padding: 10px 12px; background: #9e2e1a;
+  width: 100%; font-size: 23px; cursor: pointer; min-height: 54px; text-align: left; display: flex; align-items: center; gap: 10px; }
+button:active { transform: scale(.98); filter: brightness(.85); }
+button.verde { background: #2a6a2a; justify-content: center; }
+button.grigio { background: #3a2e2a; }
+button.rosso { background: #6a0e0a; }
+button:disabled { background: #2a2420; color: #8a7a6a; }
+.errore { color: #ff7a6b; text-align: center; min-height: 24px; font-weight: 500; }
+.testa { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.testa .col { width: 16px; height: 56px; border-radius: 5px; border: 1px solid #000; flex: 0 0 auto; }
+.testa .chi { flex: 1 1 auto; min-width: 0; }
+.testa .nome { font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'BarlowI'; }
+.testa .info { color: #c9b597; font-weight: 500; font-size: 17px; }
+.dadi { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dado { width: 44px; height: 44px; border-radius: 9px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; border: 2px solid rgba(0,0,0,.4); }
+.dado.usato { opacity: .3; }
+.dado i { width: 8px; height: 8px; border-radius: 50%; place-self: center; }
+.plance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.plancia { position: relative; }
+.plancia img { width: 100%; display: block; }
+.plancia .tag { position: absolute; left: 0; right: 0; top: 30%; text-align: center; color: #ff5a4a; font-size: 18px; text-shadow: 0 0 4px #000, 0 0 4px #000; transform: rotate(-8deg); }
+.plancia .danni { position: absolute; left: 4%; bottom: 4%; color: #ffd75a; font-size: 15px; text-shadow: 0 0 3px #000; }
+.plancia .fuoco { position: absolute; right: 2%; top: 0; width: 26%; }
+.domanda { font-size: 24px; margin-bottom: 8px; }
+.aiuto { color: #c9b597; font-weight: 500; font-size: 17px; margin: 6px 0; }
+.opzioni { display: flex; flex-direction: column; gap: 8px; }
+.opzioni button .d { flex: 0 0 auto; }
+canvas { width: 100%; border-radius: 10px; touch-action: manipulation; background: #2a1c16; }
+.registro { font-weight: 500; font-size: 16px; color: #d8c8a8; max-height: 160px; overflow: auto; }
+.registro p { margin: 3px 0; }
